@@ -80,8 +80,6 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 if not ANTHROPIC_API_KEY:
     raise RuntimeError("Missing ANTHROPIC_API_KEY in environment.")
 
-# Print the API key for debugging (remove in production)
-print("ANTHROPIC_API_KEY:", os.getenv("ANTHROPIC_API_KEY"))
 
 # Define the State structure
 class State(TypedDict):
@@ -89,7 +87,8 @@ class State(TypedDict):
 
 # Initialize the Language Model
 from langchain_anthropic import ChatAnthropic
-llm = ChatAnthropic(model="claude-3-5-sonnet-20240620")
+llm = ChatAnthropic(model="claude-3-5-sonnet-20240620", api_key=ANTHROPIC_API_KEY)
+
 
 ####################################################################################################################################################
 # Code Review Bot
