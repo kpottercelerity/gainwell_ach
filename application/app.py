@@ -75,7 +75,10 @@ from flask import Flask, request, jsonify
 from flask_sqlalchemy import SQLAlchemy
 
 # Set Anthropic API Key
-os.environ['ANTHROPIC_API_KEY'] = 'REDACTED_ANTHROPIC_KEY' 
+# Expect Anthropic API key to be provided via environment (never hardcode or print)
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+if not ANTHROPIC_API_KEY:
+    raise RuntimeError("Missing ANTHROPIC_API_KEY in environment.")
 
 # Print the API key for debugging (remove in production)
 print("ANTHROPIC_API_KEY:", os.getenv("ANTHROPIC_API_KEY"))
