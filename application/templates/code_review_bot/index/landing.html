@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Application Control Hub</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/landing.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>AI Application Control Hub</h1>
+        <p class="subtitle">Role-Based Permissions</p>
+
+        <div class="roles">
+            <!-- Product Owner -->
+            <div class="role">
+                <img src="{{ url_for('static', filename='code_review_bot/images/product_owner.png') }}" alt="Product Owner">
+                <h2>Product Owner</h2>
+                <ul>
+                    <li><a href="{{ url_for('product_owner_projects') }}">Add & Oversee My Projects</a></li>
+                    <li><a href="{{ url_for('product_owner_generate_prd') }}">Create, Update & Edit PRDs</a></li>
+                    <li><a href="{{ url_for('product_owner_backlog') }}">Create, Update & Edit Backlog</a></li>
+                    <li><a href="{{ url_for('product_owner_backlog') }}">Integrate backlog with ticketing system</a></li>
+                    <li><a href="{{ url_for('product_owner_generate_code') }}">Manage Project-Related Security Updates</a></li>
+                </ul>
+            </div>
+
+            <!-- Enterprise Architect -->
+            <div class="role">
+                <img src="{{ url_for('static', filename='code_review_bot/images/enterprise_architect.png') }}" alt="Enterprise Architect">
+                <h2>Enterprise Architect</h2>
+                <ul>
+                    <li><a href="{{ url_for('enterprise_architect_enterprise_settings') }}">Establish Enterprise Security Standards</a></li>
+                    <li><a href="{{ url_for('enterprise_architect_enterprise_settings') }}">Update standards based on regulations & new threats</a></li>
+                    <li><a href="{{ url_for('enterprise_architect_threat_tracker') }}">Monitor ALL Projects for Security Compliance</a></li>
+                </ul>
+            </div>
+
+            <!-- Project Architect -->
+            <div class="role">
+                <img src="{{ url_for('static', filename='code_review_bot/images/project_architect.png') }}" alt="Project Architect">
+                <h2>Project Architect</h2>
+                <ul>
+                    <li><a href="{{ url_for('project_architect_generate_code') }}">Auto-generate Story-based code</a></li>
+                    <li><a href="{{ url_for('project_architect_security_check_direct') }}">Scan code for Security Adherence</a></li>
+                    <li><a href="{{ url_for('project_architect_security_check_direct') }}">Auto-generate security suggestions</a></li>
+                    <li><a href="{{ url_for('project_architect_security_check_direct') }}">Approve and Upload to Repository</a></li>
+                    <li><a href="{{ url_for('project_architect_projects') }}">Per project Review, Edit and Train Agent</a></li>
+                </ul>
+            </div>
+
+            <!-- UX Researcher/BA (Larger, overlapping images) -->
+            <div class="role ux-role">
+                <div class="ux-images">
+                    <img src="{{ url_for('static', filename='code_review_bot/images/ux_researcher_ba1.png') }}" alt="UX Researcher">
+                    <img src="{{ url_for('static', filename='code_review_bot/images/ux_researcher_ba2.png') }}" alt="BA">
+                </div>
+                <h2>UX Researcher/BA</h2>
+                <ul>
+                    <li><a href="{{ url_for('ux_researcher_ba_generate_prd') }}">Create & Update PRDs</a></li>
+                    <li><a href="{{ url_for('ux_researcher_ba_backlog') }}">Create & Update Backlog</a></li>
+                    <li><a href="{{ url_for('ux_researcher_ba_projects') }}">Per project Review, Edit and Train Agent</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

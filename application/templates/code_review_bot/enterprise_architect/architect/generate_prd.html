@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architect - Create a New PRD</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/universal.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .blinking {
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Highlight PRD box in edit mode */
+        .editable {
+            background-color: #fff3cd !important;
+            border: 2px solid #ffc107;
+        }
+
+        /* AI Assistant */
+        #ai-assistant {
+            position: absolute;
+            width: 250px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+        }
+
+        /* Align AI Assistant with PRD */
+        #ai-assistant.fixed {
+            top: 0px;
+            left: auto;
+        }
+
+        .ai-header {
+            font-weight: bold;
+            color: #13527D;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .ai-header img {
+            width: 16px;
+            height: 16px;
+            margin-right: 5px;
+        }
+
+        .ai-textarea {
+            width: 100%;
+            min-height: 50px;
+            padding: 6px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .post-suggestion-btn {
+            display: block;
+            margin: 8px auto;
+            background-color: #13527D;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            border-radius: 15px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .post-suggestion-btn:hover {
+            background-color: #0f3e5d;
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'code_review_bot/index/header_enterprise_architect.html' %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% include 'code_review_bot/index/sidebar_enterprise_architect.html' %}
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <h2 class="mt-3">Create a New PRD</h2>
+                <p>Generate product requirements by uploading interview transcripts or synthesizing research.</p>
+
+                <!-- 📂 Upload PRD Files -->
+                <div class="content-card">
+                    <h3>Upload Files</h3>
+                    <p>Upload interview transcripts or related files to generate a PRD.</p>
+
+                    <div class="upload-box">
+                        <input type="file" id="fileUpload" accept=".csv, .xlsx, .doc, .txt" multiple hidden>
+                        <label class="upload-area" onclick="document.getElementById('fileUpload').click();">
+                            📂 Drag and drop files here to upload <br> -or- <br>
+                            <button class="btn btn-primary">Browse for files</button>
+                        </label>
+                    </div>
+                    
+                    <p id="uploadSuccessMessage" class="text-success text-center fw-bold mt-2" style="display: none;">
+                        ✅ Files uploaded successfully!
+                    </p>
+
+                    <button id="generatePRDButton" class="btn btn-primary w-100 mt-3" onclick="generatePRD()">Generate PRD</button>
+                </div>
+
+                <p id="generatingMessage" class="text-muted fw-bold text-center blinking mt-3" style="display: none;">
+                    ⏳ Generating PRD... Please wait...
+                </p>
+
+                <!-- 📝 PRD Output Section -->
+                <div id="prd-output" class="content-card mt-4" style="display: none;">
+                    <h3>Generated PRD</h3>
+                    <textarea id="prd-content" class="form-control" rows="6" readonly></textarea>
+
+                    <button id="editPRDButton" class="btn btn-primary w-100 mt-3" onclick="enableEditing()">Edit PRD</button>
+                    <button id="lockPRDButton" class="btn btn-warning w-100 mt-3" onclick="disableEditing()" style="display: none;">Lock PRD</button>
+                    <button class="btn btn-secondary w-100 mt-3" onclick="downloadPRD()">Download PRD</button>
+                    <button class="btn btn-primary w-100 mt-3" onclick="generateBacklog()">Generate Backlog</button>
+
+                    <p id="backlog-loading" class="text-muted fw-bold text-center blinking" style="display: none;">
+                        ⏳ Generating Backlog... Please wait...
+                    </p>
+                </div>
+
+                <!-- 📋 AI Assistant -->
+                <div id="ai-assistant" class="ai-assistant-container">
+                    <div class="ai-header" id="ai-header">
+                        AI Assistant: Suggested Improvements
+                    </div>
+                    <textarea id="ai-suggestions" class="ai-textarea" readonly placeholder="Loading suggestions..."></textarea>
+                    <button class="post-suggestion-btn" onclick="approveSuggestion()">Approve Suggestion</button>
+                    <button class="post-suggestion-btn btn-secondary" onclick="declineSuggestion()">Decline Suggestion</button>
+                    </div>
+
+                <!-- 📋 Backlog Section -->
+                <div id="backlog-output" class="content-card mt-4" style="display: none;">
+                    <h3>Generated Backlog</h3>
+                    <textarea id="backlog-content" class="form-control" rows="6" readonly></textarea>
+
+                    <button class="btn btn-secondary w-100 mt-3" onclick="downloadBacklog()">Download Backlog</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("fileUpload").addEventListener("change", function () {
+            let uploadSuccessMessage = document.getElementById("uploadSuccessMessage");
+            if (this.files.length > 0) {
+                uploadSuccessMessage.style.display = "block";
+            } else {
+                uploadSuccessMessage.style.display = "none";
+            }
+        });
+        
+        function generatePRD() {
+            let fileInput = document.getElementById("fileUpload");
+            let files = fileInput.files;
+            let generatingMessage = document.getElementById("generatingMessage");
+            let prdOutput = document.getElementById("prd-output");
+        
+            if (files.length === 0) {
+                alert("❌ Please upload at least one file.");
+                return;
+            }
+        
+            generatingMessage.style.display = "block";
+        
+            let formData = new FormData();
+            for (let file of files) {
+                formData.append("files", file);
+            }
+        
+            fetch('/generate_prd', { method: "POST", body: formData })
+                .then(response => response.json())
+                .then(data => {
+                    generatingMessage.style.display = "none";
+                    prdOutput.style.display = "block";
+                    document.getElementById("prd-content").value = data.prd_content || "⚠️ Error generating PRD.";
+        
+                    // 🟢 Position AI Assistant to match PRD response top
+                    let aiAssistant = document.getElementById("ai-assistant");
+                    let prdBox = document.getElementById("prd-output");
+                    let prdRect = prdBox.getBoundingClientRect();
+        
+                    aiAssistant.style.top = `${prdRect.top + window.scrollY}px`;
+                    aiAssistant.style.left = `15px`; // Keeps it to the left sidebar
+                    aiAssistant.style.display = "block"; // Ensure visibility
+        
+                    fetchAISuggestions();
+                })
+                .catch(error => {
+                    generatingMessage.style.display = "none";
+                    alert("⚠️ Error generating PRD.");
+                });
+        }
+        
+        function fetchAISuggestions() {
+            let suggestionBox = document.getElementById("ai-suggestions");
+            suggestionBox.value = "🔄 Loading AI improvements...";
+        
+            fetch("/generate_ai_suggestions", { method: "POST" })
+            .then(response => response.json())
+            .then(data => {
+                console.log("API Response:", data);  // 🛠 Debugging: Log response in console
+        
+                if (data.suggestions) {
+                    suggestionBox.value = data.suggestions;
+                } else {
+                    suggestionBox.value = "⚠️ No suggestions received.";
+                }
+            })
+            .catch(error => {
+                console.error("Fetch error:", error);  // 🛠 Debugging: Log errors in console
+                suggestionBox.value = "⚠️ Error fetching suggestions.";
+            });
+        }
+        
+        // 🔥 Hardcoded AI Suggestions for Demo
+        const aiSuggestions = [
+            "Clarify the acceptance criteria for each requirement.",
+            "Ensure user personas are well-defined and referenced.",
+            "Add estimated implementation effort for each feature.",
+            "Include edge cases and potential failure scenarios.",
+            "Expand on success metrics to measure feature impact."
+        ];
+        
+        let currentSuggestionIndex = 0;
+        
+        // Function to update the AI suggestion box
+        function updateAISuggestion() {
+            let suggestionBox = document.getElementById("ai-suggestions");
+            let approveBtn = document.querySelector(".approve-btn");
+            let declineBtn = document.querySelector(".decline-btn");
+        
+            if (currentSuggestionIndex < aiSuggestions.length) {
+                suggestionBox.value = `- ${aiSuggestions[currentSuggestionIndex]}`;
+            } else {
+                suggestionBox.value = "✅ No more suggestions!";
+                approveBtn.disabled = true;
+                declineBtn.disabled = true;
+            }
+        }
+        
+        // Function to approve a suggestion (adds to PRD)
+        function approveSuggestion() {
+            let prdContent = document.getElementById("prd-content");
+        
+            if (currentSuggestionIndex < aiSuggestions.length) {
+                prdContent.value += `\n\n🔹 AI Improvement: ${aiSuggestions[currentSuggestionIndex]}`;
+                alert("✅ AI Suggestion Approved and Added to PRD!");
+                currentSuggestionIndex++;
+                updateAISuggestion();
+            }
+        }
+        
+        // Function to decline a suggestion (just skips it)
+        function declineSuggestion() {
+            if (currentSuggestionIndex < aiSuggestions.length) {
+                alert("❌ AI Suggestion Declined.");
+                currentSuggestionIndex++;
+                updateAISuggestion();
+            }
+        }
+        
+        // Initialize the first suggestion when the page loads
+        updateAISuggestion();
+        
+        function enableEditing() {
+            let prdContent = document.getElementById("prd-content");
+            let editButton = document.getElementById("editPRDButton");
+            let lockButton = document.getElementById("lockPRDButton");
+        
+            prdContent.removeAttribute("readonly");
+            prdContent.classList.add("editable");
+            prdContent.focus();
+        
+            editButton.style.display = "none";
+            lockButton.style.display = "block";
+        }
+        
+        function disableEditing() {
+            let prdContent = document.getElementById("prd-content");
+            let editButton = document.getElementById("editPRDButton");
+            let lockButton = document.getElementById("lockPRDButton");
+        
+            prdContent.setAttribute("readonly", "true");
+            prdContent.classList.remove("editable");
+        
+            editButton.style.display = "block";
+            lockButton.style.display = "none";
+        }
+        
+        function downloadPRD() {
+            let prdContent = document.getElementById("prd-content").value;
+            let blob = new Blob([prdContent], { type: "text/plain" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "PRD.txt";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    
+        function generateBacklog() {
+            let backlogLoading = document.getElementById("backlog-loading");
+            let prdContent = document.getElementById("prd-content").value.trim();
+    
+            if (!prdContent) {
+                alert("❌ No PRD content found. Please generate a PRD first.");
+                return;
+            }
+    
+            backlogLoading.style.display = "block";
+            let blink = setInterval(() => {
+                backlogLoading.style.visibility = (backlogLoading.style.visibility === "hidden") ? "visible" : "hidden";
+            }, 500);
+    
+            fetch('/generate_backlog', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prd_text: prdContent })
+            })
+            .then(response => response.json())
+            .then(data => {
+                clearInterval(blink);
+                backlogLoading.style.display = "none";
+                document.getElementById("backlog-output").style.display = "block";
+                document.getElementById("backlog-content").value = data.backlog || "⚠️ Error generating backlog.";
+            })
+            .catch(error => {
+                clearInterval(blink);
+                backlogLoading.style.display = "none";
+                alert("⚠️ Error generating backlog.");
+            });
+        }
+    </script>    
+
+</body>
+</html>

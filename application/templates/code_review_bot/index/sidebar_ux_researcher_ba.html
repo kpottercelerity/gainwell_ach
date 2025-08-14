@@ -1,0 +1,22 @@
+<div class="col-md-2 sidebar">
+    <!-- Architect Section -->
+    <h4 class="{% if request.path in [url_for('ux_researcher_ba_generate_prd'), url_for('ux_researcher_ba_backlog')] %}active{% endif %}">Architect</h4>
+    <ul>
+        <li><a href="{{ url_for('ux_researcher_ba_generate_prd') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_generate_prd') %}active{% endif %}">Create & Update PRDs</a></li>
+        <li><a href="{{ url_for('ux_researcher_ba_backlog') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_backlog') %}active{% endif %}">Create & Update Backlog</a></li>
+    </ul>
+
+    <!-- Coder Section -->
+    <h4 class="{% if request.path in [url_for('ux_researcher_ba_generate_code'), url_for('ux_researcher_ba_security_check_direct')] %}active{% endif %}">Coder</h4>
+    <ul>
+        <li><a href="{{ url_for('ux_researcher_ba_generate_code') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_generate_code') %}active{% endif %}">Generate Code</a></li>
+        <li><a href="{{ url_for('ux_researcher_ba_security_check_direct') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_security_check_direct') %}active{% endif %}">Security Check</a></li>
+    </ul>
+
+    <!-- Monitor Section -->
+    <h4 class="{% if request.path in [url_for('ux_researcher_ba_threat_tracker'), url_for('ux_researcher_ba_assessment_tool')] %}active{% endif %}">Reporting</h4>
+    <ul>
+        <li><a href="{{ url_for('ux_researcher_ba_threat_tracker') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_threat_tracker') %}active{% endif %}">Threat Tracker</a></li>
+        <li><a href="{{ url_for('ux_researcher_ba_assessment_tool') }}" class="sidebar-link {% if request.path == url_for('ux_researcher_ba_assessment_tool') %}active{% endif %}">Assessment Tool</a></li>
+    </ul>
+</div>

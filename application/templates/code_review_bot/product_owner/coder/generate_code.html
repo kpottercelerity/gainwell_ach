@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Review</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/universal.css') }}">
+</head>
+<body>
+
+    {% include 'code_review_bot/index/header_product_owner.html' %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% include 'code_review_bot/index/sidebar_product_owner.html' %}
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <h2 class="mt-3">Generate Code</h2>
+                <p>Select a prompt to generate secure and optimized code.</p>
+
+                <!-- Select a prompt section -->
+                <div class="content-card">
+                    <h3>Select Prompt</h3>
+                    <select id="promptDropdown" class="form-select">
+                        <option value="">Select a prompt...</option>
+                        <option value="Compile Code based on user story 1457 in Python with Flask">Compile Code in Flask</option>
+                        <option value="Generate a secure API endpoint for user authentication in Node.js">Secure API in Node.js</option>
+                        <option value="Optimize SQL queries for better performance in a PostgreSQL database">Optimize SQL for PostgreSQL</option>
+                    </select>
+
+                    <!-- 📝 New Text Editor for Additional Context -->
+                    <h4 class="mt-3">Add More Context (Optional)</h4>
+                    <textarea id="additionalContext" class="form-control" rows="4" placeholder="Provide additional details..."></textarea>
+
+                    <button class="btn btn-primary mt-3 w-100" onclick="generateCode()">Generate Code</button>
+
+                    <p id="generatingMessage" class="text-muted fw-bold text-center blinking mt-3" style="display: none;">
+                        ✨ Generating code... Please wait...
+                    </p>
+
+                    <h3 class="mt-4">Generated Code</h3>
+                    <textarea id="codeOutput" class="form-control" rows="10" readonly></textarea>
+
+                    <!-- Action Buttons -->
+                    <div id="actionButtons" class="d-none mt-3">
+                        <button class="btn btn-success w-100 mb-2" onclick="approveCode()">✅ Approve & Run Security Check</button>
+                        <button class="btn btn-danger w-100 mb-2" onclick="rejectCode()">❌ Reject & Re-Generate</button>
+                        <button class="btn btn-warning w-100" onclick="editCode()">✏️ Edit Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateCode() {
+            let prompt = document.getElementById("promptDropdown").value.trim();
+            let additionalContext = document.getElementById("additionalContext").value.trim();
+            let codeOutput = document.getElementById("codeOutput");
+            let generatingMessage = document.getElementById("generatingMessage");
+            let actionButtons = document.getElementById("actionButtons");
+        
+            if (!prompt) {
+                alert("❌ Please select a prompt.");
+                return;
+            }
+        
+            // Combine prompt with additional context
+            let fullPrompt = prompt;
+            if (additionalContext) {
+                fullPrompt += "\n\nAdditional Context:\n" + additionalContext;
+            }
+        
+            // Show loading animation
+            generatingMessage.style.display = "block";
+        
+            fetch('/generate_code', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt: fullPrompt }) // ✅ Sending combined prompt
+            })
+            .then(response => response.json())
+            .then(data => {
+                generatingMessage.style.display = "none";
+                codeOutput.value = data.response || "⚠️ Error generating code.";
+                codeOutput.readOnly = true;
+                actionButtons.classList.remove("d-none");
+            })
+            .catch(error => {
+                generatingMessage.style.display = "none";
+                codeOutput.value = "⚠️ Error processing request.";
+            });
+        }        
+
+        function approveCode() {
+            let generatedCode = document.getElementById("codeOutput").value;
+            sessionStorage.setItem("generatedCode", generatedCode);
+            window.location.href = "/code_review_bot/product_owner_security_check";
+        }
+
+        function rejectCode() {
+            document.getElementById("codeOutput").value = "";
+            generateCode();
+        }
+
+        function editCode() {
+            let codeOutput = document.getElementById("codeOutput");
+            codeOutput.readOnly = false;
+            codeOutput.classList.add("editable");
+            codeOutput.focus();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Security Review</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/universal.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .blinking {
+            animation: blink 1s infinite;
+        }
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'code_review_bot/index/header_project_architect.html' %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% include 'code_review_bot/index/sidebar_project_architect.html' %}
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <h2 class="mt-3">Code Security Review</h2>
+                <p>Upload your code file to check for security vulnerabilities.</p>
+
+                <!-- 📂 Upload Code Section -->
+                <div class="content-card">
+                    <h3>Upload Your Code</h3>
+                    <p>Upload your code file to run an automated security check.</p>
+
+                    <div class="upload-box">
+                        <input type="file" id="fileUpload" hidden>
+                        <label for="fileUpload" class="upload-area">
+                            📂 Drag and drop file here to upload <br> -or- <br>
+                            <button class="btn btn-primary" onclick="document.getElementById('fileUpload').click();">Browse for file</button>
+                        </label>
+                    </div>
+
+                    <!-- ✅ Upload Success Message -->
+                    <p id="uploadSuccessMessage" class="text-success text-center fw-bold mt-2" style="display: none;">
+                        ✅ File uploaded successfully!
+                    </p>
+
+                    <!-- 🔘 Hidden until file upload -->
+                    <button id="runSecurityCheckBtn" class="btn btn-primary w-100 mt-3" style="display: none;" onclick="handleFileUpload()">
+                        Run Security Check
+                    </button>
+                </div>
+
+                <!-- ⏳ Blinking "Running Security Check..." Message -->
+                <p id="securityMessage" class="text-muted fw-bold text-center blinking mt-3" style="display: none;">
+                    🔍 Running security check... Please wait...
+                </p>
+
+                <!-- 🔍 Security Check Results -->
+                <div id="securityResultsSection" class="content-card mt-4" style="display: none;">
+                    <h3>Security Check Results</h3>
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Code Snippet</th>
+                                <th>Security Issue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="securityResultsTable">
+                            <!-- Security findings will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 🔹 Recommended Updates Section -->
+                <!-- 🔹 Recommended Updates Section -->
+                <div id="recommendationCard" class="content-card mt-4" style="display: none;">
+                    <h3>Recommended Updates</h3>
+                    <p>Suggested fixes for detected security issues.</p>
+
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Detected Issue</th>
+                                <th>Corrected Code</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendationTable">
+                            <!-- Recommended fixes will be injected here -->
+                        </tbody>
+                    </table>
+
+                    <!-- Buttons with Full Width & Gap -->
+                    <div class="mt-3 d-grid gap-3">
+                        <button class="btn btn-success w-100" onclick="approveUpdates()">✅ Approve</button>
+                        <button class="btn btn-danger w-100" onclick="rejectAndRegenerate()">🔄 Reject & Regenerate</button>
+                    </div>
+                </div>
+
+
+                <!-- ✅ Corrected Code Section -->
+                <!-- ✅ Corrected Code Section -->
+                <div id="correctedCodeCard" class="content-card mt-4" style="display: none;">
+                    <h3>Corrected Code</h3>
+                    <textarea id="correctedCodeBox" class="form-control" rows="10" readonly></textarea>
+
+                    <div class="mt-3 d-grid gap-3">
+                        <button class="btn btn-warning w-100" onclick="editUpdates()">✏️ Edit</button>
+                        <button class="btn btn-primary w-100" onclick="downloadCorrectedCode()">📥 Download Code</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedCode = "";
+        let correctedCode = "";
+        let detectedIssues = [];
+
+        document.getElementById("fileUpload").addEventListener("change", function() {
+            let uploadSuccessMessage = document.getElementById("uploadSuccessMessage");
+            let runSecurityCheckBtn = document.getElementById("runSecurityCheckBtn");
+
+            if (this.files.length > 0) {
+                uploadSuccessMessage.style.display = "block";
+                runSecurityCheckBtn.style.display = "block";
+            } else {
+                uploadSuccessMessage.style.display = "none";
+                runSecurityCheckBtn.style.display = "none";
+            }
+        });
+
+        function handleFileUpload() {
+            let fileInput = document.getElementById("fileUpload");
+            let uploadSuccessMessage = document.getElementById("uploadSuccessMessage");
+
+            if (!fileInput.files.length) {
+                alert("❌ Please upload a file before running the security check.");
+                return;
+            }
+
+            uploadSuccessMessage.style.display = "none";
+
+            let file = fileInput.files[0];
+            let reader = new FileReader();
+
+            reader.onload = function(event) {
+                uploadedCode = event.target.result;
+                runSecurityCheck(uploadedCode);
+            };
+
+            reader.readAsText(file);
+        }
+
+        function runSecurityCheck(code) {
+            let securityMessage = document.getElementById("securityMessage");
+            let securityResultsTable = document.getElementById("securityResultsTable");
+            let securityResultsSection = document.getElementById("securityResultsSection");
+
+            securityMessage.style.display = "block";
+
+            fetch('/run_security_check', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code })
+            })
+            .then(response => response.json())
+            .then(data => {
+                securityMessage.style.display = "none";
+                securityResultsTable.innerHTML = "";
+                detectedIssues = [];
+
+                data.security_review.forEach(issue => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `<td><pre>${issue.code_snippet || "N/A"}</pre></td><td>${issue.issue || "No details provided"}</td>`;
+                    securityResultsTable.appendChild(row);
+
+                    detectedIssues.push({ code_snippet: issue.code_snippet, issue: issue.issue });
+                });
+
+                securityResultsSection.style.display = "block";
+                autoScroll();
+                generateRecommendations(code, detectedIssues);
+            });
+        }
+
+        function generateRecommendations(code, issues) {
+            fetch('/recommend_updates', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, detected_issues: issues })
+            })
+            .then(response => response.json())
+            .then(data => {
+                let recommendationTable = document.getElementById("recommendationTable");
+                let recommendationCard = document.getElementById("recommendationCard");
+                recommendationTable.innerHTML = "";
+                correctedCode = uploadedCode;
+
+                data.recommendations.forEach(rec => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `<td>${rec.issue}</td><td><pre>${rec.corrected_code}</pre></td>`;
+                    recommendationTable.appendChild(row);
+                    correctedCode = correctedCode.replace(rec.original_code, rec.corrected_code);
+                });
+
+                recommendationCard.style.display = "block";
+                autoScroll();
+            });
+        }
+
+        function approveUpdates() {
+            document.getElementById("correctedCodeBox").value = correctedCode;
+            document.getElementById("correctedCodeCard").style.display = "block";
+            alert("✅ Updates Approved! The corrected code is now ready.");
+            autoScroll();
+        }
+        
+        function editUpdates() {
+            let correctedCodeBox = document.getElementById("correctedCodeBox");
+        
+            correctedCodeBox.removeAttribute("readonly"); // Allow editing
+            correctedCodeBox.classList.add("editable"); // Apply highlighting
+        
+            alert("✏️ Edit mode enabled. Make necessary changes before approving.");
+        }
+        
+        function rejectAndRegenerate() {
+            if (confirm("⚠️ Are you sure you want to reject these updates and regenerate security recommendations?")) {
+                document.getElementById("recommendationCard").style.display = "none";
+                document.getElementById("correctedCodeCard").style.display = "none";
+                runSecurityCheck(uploadedCode); // Re-run security check on the original code
+                alert("🔄 Security check restarted. New recommendations will be generated.");
+                autoScroll();
+            }
+        }
+        
+        function autoScroll() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        }
+        
+
+        function downloadCorrectedCode() {
+            let blob = new Blob([correctedCode], { type: "text/plain" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Corrected_Code.txt";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function autoScroll() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" });
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+<div class="col-md-2 sidebar">
+    <!-- Architect Section -->
+    <h4 class="{% if request.path in [url_for('architect'), url_for('backlog')] %}active{% endif %}">Architect</h4>
+    <ul>
+        <li><a href="{{ url_for('architect') }}" class="sidebar-link {% if request.path == url_for('architect') %}active{% endif %}">Create & Update PRDs</a></li>
+        <li><a href="{{ url_for('backlog') }}" class="sidebar-link {% if request.path == url_for('backlog') %}active{% endif %}">Create & Update Backlog</a></li>
+    </ul>
+
+    <!-- Coder Section -->
+    <h4 class="{% if request.path in [url_for('code_review_bot'), url_for('security_check_direct')] %}active{% endif %}">Coder</h4>
+    <ul>
+        <li><a href="{{ url_for('code_review_bot') }}" class="sidebar-link {% if request.path == url_for('code_review_bot') %}active{% endif %}">Generate Code</a></li>
+        <li><a href="{{ url_for('security_check_direct') }}" class="sidebar-link {% if request.path == url_for('security_check_direct') %}active{% endif %}">Security Check</a></li>
+    </ul>
+
+</div>

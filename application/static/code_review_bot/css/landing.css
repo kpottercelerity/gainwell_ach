@@ -1,0 +1,140 @@
+/* General Page Styling */
+body {
+    background-color: #0A213D; /* Match background to card color */
+    font-family: Arial, sans-serif;
+    color: white;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+/* Container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-top: 30px;
+}
+
+/* Title Styling */
+h1 {
+    font-size: 1.5rem;
+}
+
+.subtitle {
+    font-size: 1rem;
+    margin-bottom: 20px;
+}
+
+/* Roles Grid */
+.roles {
+    display: flex;
+    justify-content: center;
+    align-items: stretch; /* Ensures all cards are equal height */
+    gap: 30px;
+    flex-wrap: nowrap; /* Prevents wrapping */
+    margin-top: 20px;
+}
+
+/* Role Cards */
+.role {
+    background-color: transparent;
+    border-radius: 10px;
+    padding: 20px;
+    width: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-height: 480px; /* Ensures all roles are the same height */
+}
+
+/* Role Titles */
+.role h2 {
+    font-size: 1.2rem;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+/* Role Links */
+.role ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 5px;
+}
+
+.role ul li {
+    margin: 5px 0;
+}
+
+.role ul li a {
+    display: flex; /* Enables flexbox for centering */
+    justify-content: center; /* Centers text horizontally */
+    align-items: center; /* Centers text vertically */
+    width: 220px; /* Fixed width for uniformity */
+    height: 50px; /* Fixed height to keep all boxes the same */
+    border: 2px solid #044B92; /* Blue border */
+    border-radius: 10px; /* Rounded edges */
+    background-color: transparent; /* Transparent background */
+    font-size: 14px;
+    color: white; /* Text color */
+    text-decoration: none; /* No underline */
+    text-align: center;
+    transition: border-color 0.3s ease, color 0.3s ease;
+    padding: 5px;
+}
+
+.role ul li a:hover {
+    border-color: #146092; /* Slightly lighter blue on hover */
+    color: #B0D8FF; /* Optional lighter text color on hover */
+}
+
+/* Profile Images */
+.role img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-top: -40px; /* Adjust alignment */
+}
+
+/* UX Role Styling */
+.ux-role {
+    width: 250px; /* Match other roles */
+    position: relative;
+}
+
+/* Overlapping UX Researcher & BA Images */
+/* UX Researcher/BA Special Styling */
+.ux-role {
+    position: relative;
+}
+
+.ux-image-container {
+    position: relative;
+    width: 110px; /* Adjust width to control overlap */
+    height: 100px;
+    margin: 0 auto;
+}
+
+.ux-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    border: 3px solid #0E3A5B;
+}
+
+.ux-front {
+    left: 30px; /* Adjust to control overlap */
+    z-index: 2;
+}
+
+.ux-back {
+    left: 0;
+    z-index: 1;
+    opacity: 1;
+}
+

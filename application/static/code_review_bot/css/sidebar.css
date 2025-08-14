@@ -1,0 +1,82 @@
+/* Sidebar Styles */
+.sidebar {
+    background: #f8f9fa;
+    padding: 20px;
+    min-height: 100vh;
+    border-right: 1px solid #ddd;
+}
+
+/* Top-Level Sections (Architect, Coder) */
+.sidebar h4 {
+    margin-bottom: 10px;
+    font-size: 20px; /* Larger for section headers */
+    font-weight: bold;
+    color: black;
+    padding-left: 10px;
+    position: relative;
+}
+
+/* Highlight Only Active Section */
+.sidebar h4.active {
+    color: #0056b3;
+}
+
+/* No extra styling for inactive sections */
+.sidebar h4:not(.active) {
+    font-weight: normal;
+    color: black;
+}
+
+/* Sub-links List */
+.sidebar ul {
+    list-style-type: none;
+    padding-left: 15px;
+    margin-top: 5px;
+}
+
+/* Sub-links */
+.sidebar ul li {
+    margin-bottom: 5px;
+}
+
+/* Sidebar Links */
+.sidebar-link {
+    text-decoration: none;
+    color: black;
+    font-size: 16px;
+    font-weight: normal;
+    display: block;
+    padding: 3px 0;
+}
+
+/* Active Sidebar Sub-link */
+.sidebar-link.active {
+    font-weight: bold;
+    color: #0056b3;
+}
+
+/* Remove left line from sub-links */
+.sidebar ul li a::before {
+    content: none !important;
+}
+
+/* Hover Effect */
+.sidebar-link:hover {
+    color: #0056b3;
+}
+
+/* Responsive Sidebar */
+@media screen and (max-width: 768px) {
+    .sidebar {
+        min-height: auto;
+        padding: 15px;
+    }
+
+    .sidebar h4 {
+        font-size: 18px;
+    }
+
+    .sidebar-link {
+        font-size: 14px;
+    }
+}

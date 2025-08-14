@@ -1,0 +1,187 @@
+<!-- Header Section -->
+<head>
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <script src="{{ url_for('static', filename='code_review_bot/js/header.js') }}" defer></script>
+</head>
+
+<!-- Header Navigation -->
+<nav class="navbar navbar-light bg-light border-bottom px-4">
+    <div class="d-flex align-items-center">
+        <a href="{{ url_for('landing') }}">
+            <img src="{{ url_for('static', filename='code_review_bot/images/gainwell_logo.png') }}" alt="Randstad Logo" class="logo">
+        </a>
+        <span class="app-header">Application Control Hub</span>
+    </div>
+    <div class="icon-container">
+        <!-- Help Icon & Dropdown -->
+        <div class="dropdown" id="help-dropdown">
+            <a href="#" class="nav-link dropdown-toggle" id="help-icon">
+                <img src="{{ url_for('static', filename='code_review_bot/images/help.png') }}" alt="Help" class="nav-icon">
+            </a>
+            <div class="dropdown-menu dropdown-menu-end" id="help-menu">
+                <div class="dropdown-header">Help & Support</div>
+                <div class="dropdown-item"><a href="/faq">FAQs</a></div>
+                <div class="dropdown-item"><a href="/docs">Documentation</a></div>
+                <div class="dropdown-item"><a href="/support">Contact Support</a></div>
+            </div>
+        </div>
+
+        <!-- Notifications Icon & Dropdown -->
+        <div class="dropdown" id="notifications-dropdown">
+            <a href="#" class="nav-link dropdown-toggle" id="notifications-icon">
+                <img src="{{ url_for('static', filename='code_review_bot/images/notifications.png') }}" alt="Notifications" class="nav-icon">
+            </a>
+            <div class="dropdown-menu dropdown-menu-end" id="notifications-menu">
+                <div class="dropdown-header">Notifications</div>
+                <div id="notification-list"></div>
+                <div class="dropdown-footer"><a href="#">View All</a></div>
+            </div>
+        </div>
+
+        <!-- Messages Icon & Dropdown -->
+        <div class="dropdown" id="messages-dropdown">
+            <a href="#" class="nav-link dropdown-toggle" id="messages-icon">
+                <img src="{{ url_for('static', filename='code_review_bot/images/messages.png') }}" alt="Messages" class="nav-icon">
+            </a>
+            <div class="dropdown-menu dropdown-menu-end" id="messages-menu">
+                <div class="dropdown-header">Messages</div>
+                <div id="messages-list">
+                    <div class="message-item">
+                        <img src="{{ url_for('static', filename='code_review_bot/images/arlene_mccoy.png') }}" alt="Arlene McCoy" class="message-avatar">
+                        <div class="message-text">
+                            <strong>Arlene McCoy:</strong> Can we schedule a call tomorrow?
+                        </div>
+                    </div>
+                    <div class="message-item">
+                        <img src="{{ url_for('static', filename='code_review_bot/images/cody_fisher.png') }}" alt="Cody Fisher" class="message-avatar">
+                        <div class="message-text">
+                            <strong>Cody Fisher:</strong> Just sent over the latest report.
+                        </div>
+                    </div>
+                    <div class="message-item">
+                        <img src="{{ url_for('static', filename='code_review_bot/images/floyd_miles.png') }}" alt="Floyd Miles" class="message-avatar">
+                        <div class="message-text">
+                            <strong>Floyd Miles:</strong> Let’s finalize the backlog today.
+                        </div>
+                    </div>
+                    <div class="message-item">
+                        <img src="{{ url_for('static', filename='code_review_bot/images/robert_fox.png') }}" alt="Robert Fox" class="message-avatar">
+                        <div class="message-text">
+                            <strong>Robert Fox:</strong> I'll review the PRD later today.
+                        </div>
+                    </div>
+                </div>
+                <div class="dropdown-footer"><a href="#">View All Messages</a></div>
+            </div>
+        </div>
+
+        <!-- Profile Icon & Dropdown -->
+        <div class="dropdown" id="profile-dropdown">
+            <a href="#" class="nav-link dropdown-toggle" id="profile-icon">
+                <img src="{{ url_for('static', filename='code_review_bot/images/profile.png') }}" alt="Profile" class="nav-icon">
+            </a>
+            <div class="dropdown-menu dropdown-menu-end" id="profile-menu">
+                <div class="dropdown-header">User Profile</div>
+                <div class="dropdown-item"><strong>Name:</strong> John Doe</div>
+                <div class="dropdown-item"><strong>Email:</strong> john.doe@example.com</div>
+                <div class="dropdown-item"><a href="/settings">Account Settings</a></div>
+                <div class="dropdown-item"><a href="/logout">Logout</a></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Blue Navigation Bar -->
+<div class="blue-nav">
+    <div class="nav-links">
+        <a href="{{ url_for('product_owner_projects') }}" class="{% if request.path == url_for('product_owner_projects') %}active{% endif %}">Projects</a>
+        <a href="{{ url_for('product_owner_product_strategy') }}" class="{% if request.path == url_for('product_owner_product_strategy') %}active{% endif %}">Product Strategy</a>
+        <a href="{{ url_for('product_owner_backlog_management') }}" class="{% if request.path == url_for('product_owner_backlog_management') %}active{% endif %}">Backlog Management</a>
+        <a href="{{ url_for('product_owner_release_planning') }}" class="{% if request.path == url_for('product_owner_release_planning') %}active{% endif %}">Release Planning</a>
+    </div>
+</div>
+
+<!-- JavaScript for Interactivity -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Function to handle dropdown toggles
+        function setupDropdown(dropdownId, menuId) {
+            const dropdown = document.getElementById(dropdownId);
+            const menu = document.getElementById(menuId);
+
+            dropdown.addEventListener("click", function(event) {
+                event.preventDefault();
+                event.stopPropagation();
+                closeAllDropdowns(menuId);
+                menu.classList.toggle("show");
+            });
+
+            document.addEventListener("click", function(event) {
+                if (!dropdown.contains(event.target) && !menu.contains(event.target)) {
+                    menu.classList.remove("show");
+                }
+            });
+        }
+
+        // Close all other dropdowns when one is opened
+        function closeAllDropdowns(exceptId) {
+            document.querySelectorAll(".dropdown-menu").forEach(menu => {
+                if (menu.id !== exceptId) {
+                    menu.classList.remove("show");
+                }
+            });
+        }
+
+        // Initialize dropdowns
+        setupDropdown("help-icon", "help-menu");
+        setupDropdown("notifications-icon", "notifications-menu");
+        setupDropdown("messages-icon", "messages-menu");
+        setupDropdown("profile-icon", "profile-menu");
+
+        // Fetch Notifications
+        function fetchNotifications() {
+            fetch('/code_review_bot/notifications')
+                .then(response => response.json())
+                .then(data => {
+                    const notificationList = document.getElementById("notification-list");
+                    notificationList.innerHTML = '';
+                    if (data.length === 0) {
+                        notificationList.innerHTML = '<p class="dropdown-item">No new notifications</p>';
+                    } else {
+                        data.forEach(notification => {
+                            let item = document.createElement("p");
+                            item.className = "dropdown-item";
+                            item.textContent = notification.message;
+                            notificationList.appendChild(item);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error fetching notifications:', error));
+        }
+
+        // Fetch Messages
+        function fetchMessages() {
+            fetch('/code_review_bot/messages')
+                .then(response => response.json())
+                .then(data => {
+                    const messagesList = document.getElementById("messages-list");
+                    messagesList.innerHTML = '';
+                    if (data.length === 0) {
+                        messagesList.innerHTML = '<p class="dropdown-item">No new messages</p>';
+                    } else {
+                        data.forEach(message => {
+                            let item = document.createElement("p");
+                            item.className = "dropdown-item";
+                            item.textContent = message.content;
+                            messagesList.appendChild(item);
+                        });
+                    }
+                })
+                .catch(error => console.error('Error fetching messages:', error));
+        }
+
+        // Trigger fetch functions on dropdown open
+        document.getElementById("notifications-icon").addEventListener("click", fetchNotifications);
+        document.getElementById("messages-icon").addEventListener("click", fetchMessages);
+    });
+</script>

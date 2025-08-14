@@ -1,0 +1,8 @@
+Business Analyst: Thank you for joining today. Can you describe the key requirements for the new application?
+Stakeholder: Yes, we need a user-friendly platform for customer onboarding with role-based access.
+Business Analyst: What functionalities should be prioritized?
+Stakeholder: First, secure authentication and authorization. Also, an analytics dashboard for tracking user activity.
+Business Analyst: Any non-functional requirements to consider?
+Stakeholder: Yes, the system should handle at least 10,000 concurrent users and maintain 99.9% uptime.
+Business Analyst: What are the key risks?
+Stakeholder: Security breaches and scalability issues as the user base grows.

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ project_name }}</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <!-- Universal and Page Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/universal.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/sidebar.css') }}">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        /* Breadcrumb Styling */
+        .breadcrumb {
+            background: none;
+            padding: 0;
+            margin-bottom: 1rem;
+        }
+
+        .breadcrumb a {
+            text-decoration: none;
+            color: #007bff;
+        }
+
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Header Styling */
+        h2 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #13527D;
+        }
+
+        /* Project Information Styling */
+        .content-card p {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        /* Action Links */
+        .content-card a {
+            display: block;
+            margin-top: 5px;
+            font-weight: bold;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .content-card a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    {% include 'code_review_bot/index/header_product_owner.html' %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% include 'code_review_bot/index/sidebar_product_owner.html' %}
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <nav class="breadcrumb">
+                    <a href="{{ url_for('product_owner_projects') }}" class="breadcrumb-item">Projects</a>
+                    <span class="breadcrumb-item active" id="projectTitle"></span>
+                </nav>
+
+                <h2 class="fw-bold mt-3" id="projectName"></h2>
+
+                <div class="row mt-3">
+                    <!-- Project Overview -->
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h3>Project Overview</h3>
+                            <p><strong>Owner:</strong> <span id="projectOwner"></span></p>
+                            <p><strong>Language:</strong> <span id="projectLanguage"></span></p>
+                            <p><strong>Status:</strong> <span id="projectStatus"></span></p>
+                            <p><strong>Department:</strong> <span id="projectDepartment"></span></p>
+                            <p><strong>Completion:</strong> <span id="projectCompletion"></span>%</p>
+                            <p><strong>Security Issues:</strong> <span id="securityIssues"></span></p>
+                            <p><strong>Urgency:</strong> <span id="issueUrgency"></span></p>
+                            <p><strong>Due Date:</strong> <span id="dueDate"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="col-md-6">
+                        <div class="content-card">
+                            <h3>Actions</h3>
+                            <a href="#">Create or Review PRDs</a>
+                            <a href="#">Update Backlog</a>
+                            <a href="#">Generate Code</a>
+                            <a href="#">Security Review</a>
+                        </div>
+                    </div>
+                </div>                    
+            </div>    
+        </div>
+    </div>
+
+    <script>
+        function getQueryParam(param) {
+            let urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        const projectDetails = {
+            "Backlog Management": {
+                owner: "Ava Sinclair",
+                language: "JIRA",
+                status: "Active",
+                department: "Agile Development",
+                completion: 80,
+                securityIssues: 3,
+                urgency: "Medium",
+                dueDate: "2024-06-20"
+            },
+            "Data Visualization": {
+                owner: "Emily Moore",
+                language: "Power BI",
+                status: "Completed",
+                department: "Analytics",
+                completion: 100,
+                securityIssues: 0,
+                urgency: "Low",
+                dueDate: "2024-06-01"
+            },
+            "Security Compliance Audit": {
+                owner: "Marcus Bennet",
+                language: "Python",
+                status: "Delayed",
+                department: "Security",
+                completion: 50,
+                securityIssues: 6,
+                urgency: "Critical",
+                dueDate: "2024-06-25"
+            }
+        };
+
+        function loadProjectDetails() {
+            let projectName = getQueryParam("name");
+            if (!projectName || !projectDetails[projectName]) {
+                document.getElementById("projectName").innerText = "Project Not Found";
+                return;
+            }
+
+            let details = projectDetails[projectName];
+
+            document.getElementById("projectTitle").innerText = projectName;
+            document.getElementById("projectName").innerText = projectName;
+            document.getElementById("projectOwner").innerText = details.owner;
+            document.getElementById("projectLanguage").innerText = details.language;
+            document.getElementById("projectStatus").innerText = details.status;
+            document.getElementById("projectDepartment").innerText = details.department;
+            document.getElementById("projectCompletion").innerText = details.completion;
+            document.getElementById("securityIssues").innerText = details.securityIssues;
+            document.getElementById("issueUrgency").innerText = details.urgency;
+            document.getElementById("dueDate").innerText = details.dueDate;
+        }
+
+        window.onload = loadProjectDetails;
+    </script>
+
+</body>
+</html>

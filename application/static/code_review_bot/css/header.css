@@ -1,0 +1,236 @@
+/* ============================= */
+/* General Header Styling */
+/* ============================= */
+.navbar {
+    border-bottom: 2px solid #ddd;
+    padding: 10px 20px;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Application Title */
+.app-header {
+    font-weight: normal;
+    color: #13527D;
+    font-size: 1rem;
+    padding-left: 20px;
+}
+
+/* ============================= */
+/* Icons and Navigation Bar */
+/* ============================= */
+.icon-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Standardized Icon Styling */
+.nav-icon {
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+}
+
+/* ============================= */
+/* Blue Navigation Bar */
+/* ============================= */
+.blue-nav {
+    background-color: #13527D;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 1rem;
+    margin-right: 20px;
+    padding: 8px 12px;
+}
+
+.nav-links a.active {
+    font-weight: bold;
+    border-bottom: 3px solid white;
+}
+
+/* ============================= */
+/* Dropdown Menus */
+/* ============================= */
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* General Dropdown Menu Styling */
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 40px;
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: nowrap;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+    z-index: 1000;
+}
+
+/* Show dropdown when active */
+.dropdown-menu.show {
+    display: block;
+}
+
+/* Dropdown Header */
+.dropdown-header {
+    font-size: 16px;
+    font-weight: bold;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+/* Dropdown Footer */
+.dropdown-footer {
+    padding: 10px;
+    text-align: center;
+    border-top: 1px solid #ddd;
+}
+
+.dropdown-footer a {
+    color: #13527D;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.dropdown-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Dropdown Items */
+.dropdown-item {
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #333;
+    display: block;
+}
+
+.dropdown-item:hover {
+    background-color: #f5f5f5;
+}
+
+/* ============================= */
+/* Specific Dropdowns */
+/* ============================= */
+
+/* Help Dropdown */
+#help-menu {
+    width: 320px;
+    top: 40px;
+    right: 0;
+}
+
+/* Notifications Dropdown */
+#notifications-menu {
+    width: 320px;
+    top: 40px;
+    right: 0;
+}
+
+/* Messages Dropdown */
+#messages-menu {
+    width: 320px;
+    top: 40px;
+    right: 0;
+}
+
+/* Profile Dropdown */
+#profile-menu {
+    width: 320px;
+    top: 40px;
+    right: 0;
+}
+
+/* ============================= */
+/* Responsive Design */
+/* ============================= */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .icon-container {
+        margin-top: 10px;
+        justify-content: flex-start;
+    }
+    
+    .dropdown-menu {
+        width: 100%;
+    }
+}
+/* Messages Dropdown */
+#messages-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    width: 320px;
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: nowrap;
+    padding: 10px;
+    background-color: white;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    border-radius: 5px;
+}
+
+/* Show dropdown when active */
+#messages-menu.show {
+    display: block;
+}
+
+/* Message Item Styling */
+.message-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px;
+    border-bottom: 1px solid #eee;
+    max-width: 280px; /* Ensure proper wrapping */
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.message-item:last-child {
+    border-bottom: none;
+}
+
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+}
+
+.message-text {
+    flex-grow: 1;
+    font-size: 14px;
+    line-height: 1.4;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    max-width: 220px; /* Adjust to fit the dropdown */
+}
+
+

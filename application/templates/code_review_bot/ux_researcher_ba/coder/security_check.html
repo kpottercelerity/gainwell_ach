@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Security Review</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/sidebar.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='code_review_bot/css/universal.css') }}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body onload="checkForGeneratedCode()">
+
+    {% include 'code_review_bot/index/header_ux_researcher_ba.html' %}
+
+    <div class="container-fluid">
+        <div class="row">
+            {% include 'code_review_bot/index/sidebar_ux_researcher_ba.html' %}
+
+            <!-- Main Content -->
+            <div class="col-md-10 main-content">
+                <h2 class="mt-3">Code Security Review</h2>
+
+                <!-- Security Check Section -->
+                <div class="content-card">
+                    <p id="uploadPrompt">Upload your code for an automated security check and recommendations.</p>
+
+                    <!-- Upload Code Section (Only visible if accessed from Sidebar) -->
+                    <div id="uploadSection" class="mb-4">
+                        <label for="fileUpload" class="form-label"><strong>Upload Code</strong></label>
+                        <div class="upload-box">
+                            <input type="file" id="fileUpload" hidden>
+                            <label for="fileUpload" class="upload-area">
+                                📂 Drag and drop file here to upload <br> -or- <br>
+                                <button class="btn btn-primary">Browse for file</button>
+                            </label>
+                        </div>
+                    </div>
+
+                    <p id="securityMessage" class="text-muted fw-bold text-center blinking" style="display: none;">
+                        🔍 Running security check... Please wait...
+                    </p>
+                    
+                    <!-- Security Check Results Table -->
+                    <div id="securityResultsSection" class="mt-4" style="display: none;">
+                        <h3>Security Check Results</h3>
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Code Snippet</th>
+                                    <th>Security Issue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="securityResultsTable">
+                                <!-- Security findings will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 🔹 Recommended Updates Section (Enhanced) -->
+                <div id="recommendationCard" class="content-card mt-4" style="display: none;">
+                    <h3>Recommended Updates</h3>
+                    <p>Suggested fixes for detected security issues.</p>
+
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Detected Issue</th>
+                                <th>Corrected Code</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recommendationTable">
+                            <!-- Recommended fixes will be injected here -->
+                        </tbody>
+                    </table>
+
+                    <!-- Buttons with Full Width & Gap -->
+                    <div class="mt-3 d-grid gap-3">
+                        <button class="btn btn-success w-100" onclick="approveUpdates()">✅ Approve</button>
+                        <button class="btn btn-danger w-100" onclick="rejectAndRegenerate()">🔄 Reject & Regenerate</button>
+                    </div>
+                </div>
+
+                <!-- ✅ Corrected Code Section (Appears after approval) -->
+                <!-- ✅ Corrected Code Section (Now Includes Edit) -->
+                <div id="correctedCodeCard" class="content-card mt-4" style="display: none;">
+                    <h3>Corrected Code</h3>
+                    <textarea id="correctedCodeBox" class="form-control" rows="10" readonly></textarea>
+
+                    <div class="mt-3 d-grid gap-3">
+                        <button class="btn btn-warning w-100" onclick="editUpdates()">✏️ Edit</button>
+                        <button class="btn btn-primary w-100" onclick="downloadCorrectedCode()">📥 Download Code</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let generatedCode = ""; // Stores original code
+        let correctedCode = ""; // Stores updated code
+        let detectedIssues = []; // Stores detected issues
+    
+        function checkForGeneratedCode() {
+            generatedCode = sessionStorage.getItem("generatedCode");
+    
+            if (generatedCode) {
+                document.getElementById("uploadSection").style.display = "none";
+                document.getElementById("uploadPrompt").style.display = "none";
+    
+                // Automatically run the security check
+                runSecurityCheck(generatedCode);
+            }
+        }
+    
+        function runSecurityCheck(code) {
+            let securityMessage = document.getElementById("securityMessage");
+            let securityResultsSection = document.getElementById("securityResultsSection");
+            let securityResultsTable = document.getElementById("securityResultsTable");
+    
+            securityMessage.style.display = "block";
+    
+            fetch('/run_security_check', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code })
+            })
+            .then(response => response.json())
+            .then(data => {
+                securityMessage.style.display = "none";
+                securityResultsTable.innerHTML = "";
+                detectedIssues = [];
+    
+                // Populate table with security findings
+                data.security_review.forEach(issue => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td><pre>${issue.code_snippet || "N/A"}</pre></td>
+                        <td>${issue.issue || "No details provided"}</td>
+                    `;
+                    securityResultsTable.appendChild(row);
+    
+                    detectedIssues.push({
+                        code_snippet: issue.code_snippet,
+                        issue: issue.issue
+                    });
+                });
+    
+                securityResultsSection.style.display = "block";
+    
+                // Run recommendations based on detected issues
+                generateRecommendations(code, detectedIssues);
+            })
+            .catch(error => {
+                securityMessage.style.display = "none";
+                alert("⚠️ Error processing security check.");
+            });
+        }
+    
+        function generateRecommendations(code, issues) {
+            fetch('/recommend_updates', {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code: code, detected_issues: issues })
+            })
+            .then(response => response.json())
+            .then(data => {
+                let recommendationCard = document.getElementById("recommendationCard");
+                let recommendationTable = document.getElementById("recommendationTable");
+    
+                recommendationTable.innerHTML = "";
+                correctedCode = generatedCode; // Start with original code
+    
+                // Apply updates to code
+                data.recommendations.forEach(rec => {
+                    let row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${rec.issue}</td>
+                        <td><pre>${rec.corrected_code}</pre></td>
+                    `;
+                    recommendationTable.appendChild(row);
+    
+                    // Replace original code snippet with corrected version
+                    correctedCode = correctedCode.replace(rec.original_code, rec.corrected_code);
+                });
+    
+                recommendationCard.style.display = "block";
+            })
+            .catch(error => {
+                console.error("Error fetching recommendations:", error);
+            });
+        }
+    
+        function approveUpdates() {
+            let correctedCodeBox = document.getElementById("correctedCodeBox");
+            let correctedCodeCard = document.getElementById("correctedCodeCard");
+        
+            correctedCodeBox.value = correctedCode;
+            correctedCodeCard.style.display = "block";
+            alert("✅ Updates Approved! The corrected code is now ready.");
+        }
+        
+        function editUpdates() {
+            let correctedCodeBox = document.getElementById("correctedCodeBox");
+        
+            correctedCodeBox.removeAttribute("readonly"); // Allow editing
+            correctedCodeBox.classList.add("editable"); // Apply highlighting
+        
+            alert("✏️ Edit mode enabled. Make necessary changes before approving.");
+        }
+        
+        function rejectAndRegenerate() {
+            if (confirm("⚠️ Are you sure you want to reject these updates and regenerate security recommendations?")) {
+                document.getElementById("recommendationCard").style.display = "none";
+                document.getElementById("correctedCodeCard").style.display = "none";
+                runSecurityCheck(generatedCode); // Re-run security check on the original code
+                alert("🔄 Security check restarted. New recommendations will be generated.");
+            }
+        }
+        
+        function downloadCorrectedCode() {
+            let blob = new Blob([correctedCode], { type: "text/plain" });
+            let link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "Corrected_Code.txt";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+    
+
+</body>
+</html>
